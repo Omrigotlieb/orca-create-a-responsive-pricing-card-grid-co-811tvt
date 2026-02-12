@@ -150,4 +150,26 @@ describe('PricingCard', () => {
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('aria-label', expect.stringContaining('Enterprise'));
   });
+
+  it('should render price and period suffix within the same card', () => {
+    const { container } = render(<PricingCard {...defaultProps} billingCycle="monthly" />);
+    const card = container.querySelector('.pricing-card');
+    expect(card).toBeInTheDocument();
+    expect(card!.textContent).toContain('$29');
+    expect(card!.textContent).toContain('/mo');
+  });
+
+  it('should render many features without errors', () => {
+    const manyFeatures = Array.from({ length: 20 }, (_, i) => `Feature ${i + 1}`);
+    render(<PricingCard {...defaultProps} features={manyFeatures} />);
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(20);
+  });
+
+  it('should render CTA button as a focusable element', () => {
+    render(<PricingCard {...defaultProps} />);
+    const button = screen.getByRole('button');
+    button.focus();
+    expect(document.activeElement).toBe(button);
+  });
 });

@@ -217,4 +217,52 @@ describe('PricingGrid — Integration', () => {
       toggle!.hasAttribute('aria-label') || toggle!.hasAttribute('aria-labelledby');
     expect(hasLabel).toBe(true);
   });
+
+  // --- Feature lists inside grid cards ---
+
+  it('should render feature lists within each card', () => {
+    render(<PricingGrid />);
+    const cards = document.querySelectorAll('.pricing-card');
+    expect(cards.length).toBe(3);
+    cards.forEach((card) => {
+      const list = card.querySelector('ul');
+      expect(list).toBeInTheDocument();
+    });
+  });
+
+  // --- Heading hierarchy ---
+
+  it('should maintain proper heading hierarchy with h2 section heading before h3 card headings', () => {
+    render(<PricingGrid />);
+    const h2 = screen.getByRole('heading', { level: 2 });
+    const h3s = screen.getAllByRole('heading', { level: 3 });
+    expect(h2).toBeInTheDocument();
+    expect(h3s).toHaveLength(3);
+    // h2 should come before h3 in DOM order
+    const allHeadings = screen.getAllByRole('heading');
+    expect(allHeadings[0].tagName).toBe('H2');
+  });
+
+  // --- Free and Enterprise cards should NOT be highlighted ---
+
+  it('should not highlight the Free or Enterprise cards', () => {
+    render(<PricingGrid />);
+    const cards = document.querySelectorAll('.pricing-card');
+    const freeCard = Array.from(cards).find(
+      (card) => card.querySelector('h3')?.textContent === 'Free'
+    );
+    const enterpriseCard = Array.from(cards).find(
+      (card) => card.querySelector('h3')?.textContent === 'Enterprise'
+    );
+    expect(freeCard).not.toHaveClass('pricing-card--highlighted');
+    expect(enterpriseCard).not.toHaveClass('pricing-card--highlighted');
+  });
+
+  // --- All cards rendered as article elements ---
+
+  it('should render each card as an article element', () => {
+    render(<PricingGrid />);
+    const articles = document.querySelectorAll('article.pricing-card');
+    expect(articles).toHaveLength(3);
+  });
 });

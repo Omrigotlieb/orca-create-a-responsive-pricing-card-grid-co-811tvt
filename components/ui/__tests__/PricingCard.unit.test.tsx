@@ -1,0 +1,121 @@
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect } from 'vitest';
+import { PricingCard } from '../PricingGrid';
+import type { PricingCardProps } from '../PricingGrid';
+
+const defaultProps: PricingCardProps = {
+  title: 'Pro',
+  monthlyPrice: 29,
+  annualPrice: 290,
+  billingCycle: 'monthly',
+  features: ['10 projects', 'Priority support', 'Custom domains'],
+  ctaText: 'Get started',
+};
+
+describe('PricingCard', () => {
+  // --- Happy path tests ---
+
+  it('should render the plan title as an h3 heading', () => {
+    render(<PricingCard {...defaultProps} />);
+    const heading = screen.getByRole('heading', { level: 3, name: 'Pro' });
+    expect(heading).toBeInTheDocument();
+  });
+
+  it('should render the monthly price when billingCycle is monthly', () => {
+    render(<PricingCard {...defaultProps} billingCycle="monthly" />);
+    expect(screen.getByText('$29')).toBeInTheDocument();
+  });
+
+  it('should render the annual price when billingCycle is annual', () => {
+    render(<PricingCard {...defaultProps} billingCycle="annual" />);
+    expect(screen.getByText('$290')).toBeInTheDocument();
+  });
+
+  it('should render all features as list items', () => {
+    render(<PricingCard {...defaultProps} />);
+    const list = screen.getByRole('list');
+    expect(list).toBeInTheDocument();
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0]).toHaveTextContent('10 projects');
+    expect(items[1]).toHaveTextContent('Priority support');
+    expect(items[2]).toHaveTextContent('Custom domains');
+  });
+
+  it('should render a CTA button with an aria-label including the plan name', () => {
+    render(<PricingCard {...defaultProps} />);
+    const button = screen.getByRole('button', { name: /pro/i });
+    expect(button).toBeInTheDocument();
+    expect(button).toHaveAttribute('aria-label', expect.stringContaining('Pro'));
+  });
+
+  it('should render the CTA button text', () => {
+    render(<PricingCard {...defaultProps} ctaText="Subscribe now" />);
+    const button = screen.getByRole('button');
+    expect(button).toHaveTextContent('Subscribe now');
+  });
+
+  // --- Highlighted / modifier tests ---
+
+  it('should apply .pricing-card--highlighted class when highlighted is true', () => {
+    const { container } = render(<PricingCard {...defaultProps} highlighted />);
+    const card = container.querySelector('.pricing-card');
+    expect(card).toHaveClass('pricing-card--highlighted');
+  });
+
+  it('should render a "Popular" badge when highlighted is true', () => {
+    render(<PricingCard {...defaultProps} highlighted />);
+    expect(screen.getByText('Popular')).toBeInTheDocument();
+  });
+
+  it('should NOT apply .pricing-card--highlighted class when highlighted is false', () => {
+    const { container } = render(<PricingCard {...defaultProps} highlighted={false} />);
+    const card = container.querySelector('.pricing-card');
+    expect(card).not.toHaveClass('pricing-card--highlighted');
+  });
+
+  it('should NOT render a "Popular" badge when highlighted is false', () => {
+    const { container } = render(<PricingCard {...defaultProps} highlighted={false} />);
+    // Ensure the card renders at all first
+    expect(container.querySelector('.pricing-card')).toBeInTheDocument();
+    expect(screen.queryByText('Popular')).not.toBeInTheDocument();
+  });
+
+  it('should NOT render a "Popular" badge when highlighted prop is omitted', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    // Ensure the card renders at all first
+    expect(container.querySelector('.pricing-card')).toBeInTheDocument();
+    expect(screen.queryByText('Popular')).not.toBeInTheDocument();
+  });
+
+  // --- BEM class naming ---
+
+  it('should have the base BEM class .pricing-card on the root element', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    expect(container.querySelector('.pricing-card')).toBeInTheDocument();
+  });
+
+  // --- Edge cases ---
+
+  it('should render correctly with an empty features list', () => {
+    render(<PricingCard {...defaultProps} features={[]} />);
+    const list = screen.getByRole('list');
+    expect(list).toBeInTheDocument();
+    expect(screen.queryAllByRole('listitem')).toHaveLength(0);
+  });
+
+  it('should render price of $0 for free plans', () => {
+    render(<PricingCard {...defaultProps} title="Free" monthlyPrice={0} annualPrice={0} />);
+    expect(screen.getByText('$0')).toBeInTheDocument();
+  });
+
+  it('should display "/mo" suffix for monthly billing', () => {
+    render(<PricingCard {...defaultProps} billingCycle="monthly" />);
+    expect(screen.getByText('/mo')).toBeInTheDocument();
+  });
+
+  it('should display "/yr" suffix for annual billing', () => {
+    render(<PricingCard {...defaultProps} billingCycle="annual" />);
+    expect(screen.getByText('/yr')).toBeInTheDocument();
+  });
+});

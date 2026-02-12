@@ -1,0 +1,176 @@
+/* PricingGrid — CSS Custom Properties */
+:root {
+  --pricing-accent: #6366f1;
+  --pricing-bg: #ffffff;
+  --pricing-border: #e2e8f0;
+}
+
+/* ============================================
+   Block: .pricing-grid
+   ============================================ */
+.pricing-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 2rem 1rem;
+}
+
+/* Element: toggle */
+.pricing-grid__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: 2rem;
+  padding: 0.25rem;
+  border-radius: 9999px;
+  background: var(--pricing-border);
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.pricing-grid__toggle-option {
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #64748b;
+  transition: background-color 200ms ease, color 200ms ease;
+  outline: none;
+}
+
+.pricing-grid__toggle-option:focus-visible {
+  outline: 2px solid var(--pricing-accent);
+  outline-offset: 2px;
+}
+
+.pricing-grid__toggle-option--active {
+  background: var(--pricing-bg);
+  color: #0f172a;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+/* Element: cards container */
+.pricing-grid__cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .pricing-grid__cards {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ============================================
+   Block: .pricing-card
+   ============================================ */
+.pricing-card {
+  background: var(--pricing-bg);
+  border: 1px solid var(--pricing-border);
+  border-radius: 0.75rem;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* Modifier: highlighted */
+.pricing-card--highlighted {
+  border: 2px solid var(--pricing-accent);
+}
+
+/* Element: badge */
+.pricing-card__badge {
+  position: absolute;
+  top: -0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--pricing-accent);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  letter-spacing: 0.025em;
+}
+
+/* Element: title */
+.pricing-card__title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0 0 1rem;
+  color: #0f172a;
+}
+
+/* Element: price */
+.pricing-card__price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.125rem;
+  margin-bottom: 1.5rem;
+}
+
+.pricing-card__price-value {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.pricing-card__price-suffix {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+/* Element: features */
+.pricing-card__features {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.pricing-card__feature {
+  font-size: 0.875rem;
+  color: #334155;
+}
+
+/* Element: CTA button */
+.pricing-card__cta {
+  width: 100%;
+  padding: 0.75rem 1.5rem;
+  border: 1px solid var(--pricing-border);
+  border-radius: 0.5rem;
+  background: var(--pricing-bg);
+  color: #0f172a;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.pricing-card__cta:hover {
+  background: #f1f5f9;
+}
+
+.pricing-card__cta:focus-visible {
+  outline: 2px solid var(--pricing-accent);
+  outline-offset: 2px;
+}
+
+.pricing-card--highlighted .pricing-card__cta {
+  background: var(--pricing-accent);
+  border-color: var(--pricing-accent);
+  color: #ffffff;
+}
+
+.pricing-card--highlighted .pricing-card__cta:hover {
+  opacity: 0.9;
+}

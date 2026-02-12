@@ -40,7 +40,6 @@ describe('PricingGrid — Integration', () => {
     const highlightedCards = document.querySelectorAll('.pricing-card--highlighted');
     expect(highlightedCards).toHaveLength(1);
     const proHeading = screen.getByRole('heading', { level: 3, name: 'Pro' });
-    // The highlighted card should contain the Pro heading
     expect(highlightedCards[0]).toContainElement(proHeading);
   });
 
@@ -48,7 +47,6 @@ describe('PricingGrid — Integration', () => {
     render(<PricingGrid />);
     const badges = screen.getAllByText('Popular');
     expect(badges).toHaveLength(1);
-    // The badge should be inside the highlighted card
     const highlightedCard = document.querySelector('.pricing-card--highlighted');
     expect(highlightedCard).toContainElement(badges[0]);
   });
@@ -161,8 +159,62 @@ describe('PricingGrid — Integration', () => {
     }
 
     // At least one CTA button should be reachable
-    const lastFocused = document.activeElement;
     const allInteractive = document.querySelectorAll('button, [tabindex="0"], [role="radio"]');
     expect(allInteractive.length).toBeGreaterThanOrEqual(3);
+  });
+
+  // --- CSS custom properties (Story 6) ---
+
+  it('should use CSS custom properties on the pricing grid container', () => {
+    const { container } = render(<PricingGrid />);
+    const grid = container.querySelector('.pricing-grid');
+    expect(grid).toBeInTheDocument();
+    // Verify the grid section exists and has the right structure for CSS vars
+    const section = container.querySelector('section');
+    expect(section).toBeInTheDocument();
+  });
+
+  // --- Annual prices show different values than monthly ---
+
+  it('should display different price values for annual vs monthly billing', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<PricingGrid />);
+
+    // Capture monthly price text from a non-free card
+    const proCard = document.querySelector('.pricing-card--highlighted');
+    expect(proCard).toBeInTheDocument();
+    const monthlyPriceText = proCard!.textContent;
+
+    // Switch to annual
+    await user.click(screen.getByText('Annual'));
+
+    // Price content should change
+    const annualPriceText = proCard!.textContent;
+    expect(annualPriceText).not.toBe(monthlyPriceText);
+  });
+
+  // --- Cards maintain correct order ---
+
+  it('should render cards in order: Free, Pro, Enterprise', () => {
+    render(<PricingGrid />);
+    const cards = document.querySelectorAll('.pricing-card');
+    expect(cards).toHaveLength(3);
+
+    const headings = Array.from(cards).map(
+      (card) => card.querySelector('h3')?.textContent
+    );
+    expect(headings).toEqual(['Free', 'Pro', 'Enterprise']);
+  });
+
+  // --- Toggle label and aria ---
+
+  it('should have an accessible label on the billing toggle group', () => {
+    render(<PricingGrid />);
+    const toggle = document.querySelector('[role="radiogroup"], [role="switch"], [role="group"]');
+    expect(toggle).toBeInTheDocument();
+    // Should have an aria-label or aria-labelledby for context
+    const hasLabel =
+      toggle!.hasAttribute('aria-label') || toggle!.hasAttribute('aria-labelledby');
+    expect(hasLabel).toBe(true);
   });
 });

@@ -76,14 +76,12 @@ describe('PricingCard', () => {
 
   it('should NOT render a "Popular" badge when highlighted is false', () => {
     const { container } = render(<PricingCard {...defaultProps} highlighted={false} />);
-    // Ensure the card renders at all first
     expect(container.querySelector('.pricing-card')).toBeInTheDocument();
     expect(screen.queryByText('Popular')).not.toBeInTheDocument();
   });
 
   it('should NOT render a "Popular" badge when highlighted prop is omitted', () => {
     const { container } = render(<PricingCard {...defaultProps} />);
-    // Ensure the card renders at all first
     expect(container.querySelector('.pricing-card')).toBeInTheDocument();
     expect(screen.queryByText('Popular')).not.toBeInTheDocument();
   });
@@ -117,5 +115,39 @@ describe('PricingCard', () => {
   it('should display "/yr" suffix for annual billing', () => {
     render(<PricingCard {...defaultProps} billingCycle="annual" />);
     expect(screen.getByText('/yr')).toBeInTheDocument();
+  });
+
+  // --- Additional edge cases ---
+
+  it('should render large price values correctly', () => {
+    render(<PricingCard {...defaultProps} monthlyPrice={999} billingCycle="monthly" />);
+    expect(screen.getByText('$999')).toBeInTheDocument();
+  });
+
+  it('should render a single feature as a list with one item', () => {
+    render(<PricingCard {...defaultProps} features={['Only feature']} />);
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent('Only feature');
+  });
+
+  it('should render the card as an article element for semantic structure', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    const article = container.querySelector('article.pricing-card');
+    expect(article).toBeInTheDocument();
+  });
+
+  // --- Error handling / boundary tests ---
+
+  it('should handle special characters in feature text', () => {
+    render(<PricingCard {...defaultProps} features={['24/7 support', 'API access & webhooks']} />);
+    expect(screen.getByText('24/7 support')).toBeInTheDocument();
+    expect(screen.getByText('API access & webhooks')).toBeInTheDocument();
+  });
+
+  it('should include plan name in aria-label for different plan titles', () => {
+    render(<PricingCard {...defaultProps} title="Enterprise" ctaText="Contact sales" />);
+    const button = screen.getByRole('button');
+    expect(button).toHaveAttribute('aria-label', expect.stringContaining('Enterprise'));
   });
 });

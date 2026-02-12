@@ -265,4 +265,80 @@ describe('PricingGrid — Integration', () => {
     const articles = document.querySelectorAll('article.pricing-card');
     expect(articles).toHaveLength(3);
   });
+
+  // --- Toggle radio state for screen readers (Story 3, AC5) ---
+
+  it('should indicate the selected billing option with aria-checked on radio buttons', () => {
+    render(<PricingGrid />);
+    const radios = document.querySelectorAll('[role="radio"]');
+    expect(radios.length).toBeGreaterThanOrEqual(2);
+
+    // Monthly should be selected by default
+    const monthlyRadio = Array.from(radios).find(
+      (r) => r.textContent?.includes('Monthly')
+    );
+    expect(monthlyRadio).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('should update aria-checked when toggling to annual billing', async () => {
+    const user = userEvent.setup();
+    render(<PricingGrid />);
+
+    await user.click(screen.getByText('Annual'));
+
+    const radios = document.querySelectorAll('[role="radio"]');
+    const annualRadio = Array.from(radios).find(
+      (r) => r.textContent?.includes('Annual')
+    );
+    const monthlyRadio = Array.from(radios).find(
+      (r) => r.textContent?.includes('Monthly')
+    );
+    expect(annualRadio).toHaveAttribute('aria-checked', 'true');
+    expect(monthlyRadio).toHaveAttribute('aria-checked', 'false');
+  });
+
+  // --- Toggle uses BEM class naming ---
+
+  it('should use BEM class .pricing-grid__toggle on the toggle container', () => {
+    const { container } = render(<PricingGrid />);
+    const toggle = container.querySelector('.pricing-grid__toggle');
+    expect(toggle).toBeInTheDocument();
+  });
+
+  // --- Cards container uses BEM element class ---
+
+  it('should use BEM class .pricing-grid__cards on the cards container', () => {
+    const { container } = render(<PricingGrid />);
+    const cardsContainer = container.querySelector('.pricing-grid__cards');
+    expect(cardsContainer).toBeInTheDocument();
+  });
+
+  // --- Each card has features with at least one item ---
+
+  it('should render at least one feature in every card', () => {
+    render(<PricingGrid />);
+    const cards = document.querySelectorAll('.pricing-card');
+    expect(cards).toHaveLength(3);
+    cards.forEach((card) => {
+      const items = card.querySelectorAll('li');
+      expect(items.length).toBeGreaterThanOrEqual(1);
+    });
+  });
+
+  // --- Pro card should have different (higher) price than Free ---
+
+  it('should display increasing prices from Free to Pro to Enterprise in monthly billing', () => {
+    render(<PricingGrid />);
+    const cards = document.querySelectorAll('.pricing-card');
+    const prices: number[] = [];
+    cards.forEach((card) => {
+      const priceEl = card.querySelector('.pricing-card__price');
+      const match = priceEl?.textContent?.match(/\$(\d+)/);
+      if (match) prices.push(Number(match[1]));
+    });
+    expect(prices).toHaveLength(3);
+    // Free <= Pro <= Enterprise
+    expect(prices[0]).toBeLessThanOrEqual(prices[1]);
+    expect(prices[1]).toBeLessThanOrEqual(prices[2]);
+  });
 });

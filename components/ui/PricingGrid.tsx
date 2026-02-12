@@ -9,6 +9,7 @@ export interface PricingCardProps {
   features: string[];
   ctaText: string;
   highlighted?: boolean;
+  onCtaClick?: () => void;
 }
 
 export function PricingCard(_props: PricingCardProps) {

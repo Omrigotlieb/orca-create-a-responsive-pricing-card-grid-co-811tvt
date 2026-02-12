@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { describe, it, expect, vi } from 'vitest';
 import { PricingCard } from '../PricingGrid';
 import type { PricingCardProps } from '../PricingGrid';
 
@@ -171,5 +172,65 @@ describe('PricingCard', () => {
     const button = screen.getByRole('button');
     button.focus();
     expect(document.activeElement).toBe(button);
+  });
+
+  // --- Badge BEM element class ---
+
+  it('should apply BEM element class .pricing-card__badge on the Popular badge', () => {
+    const { container } = render(<PricingCard {...defaultProps} highlighted />);
+    const badge = container.querySelector('.pricing-card__badge');
+    expect(badge).toBeInTheDocument();
+    expect(badge).toHaveTextContent('Popular');
+  });
+
+  // --- Price container BEM element class ---
+
+  it('should apply BEM element class .pricing-card__price on the price container', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    const priceEl = container.querySelector('.pricing-card__price');
+    expect(priceEl).toBeInTheDocument();
+  });
+
+  // --- Features list BEM element class ---
+
+  it('should apply BEM element class .pricing-card__features on the features list', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    const featuresList = container.querySelector('.pricing-card__features');
+    expect(featuresList).toBeInTheDocument();
+  });
+
+  // --- CTA button BEM element class ---
+
+  it('should apply BEM element class .pricing-card__cta on the CTA button', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    const cta = container.querySelector('.pricing-card__cta');
+    expect(cta).toBeInTheDocument();
+  });
+
+  // --- onCtaClick callback ---
+
+  it('should call onCtaClick when the CTA button is clicked', async () => {
+    const user = userEvent.setup();
+    const handleClick = vi.fn();
+    render(<PricingCard {...defaultProps} onCtaClick={handleClick} />);
+    const button = screen.getByRole('button');
+    await user.click(button);
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('should not throw when CTA is clicked without onCtaClick handler', async () => {
+    const user = userEvent.setup();
+    render(<PricingCard {...defaultProps} />);
+    const button = screen.getByRole('button');
+    await expect(user.click(button)).resolves.not.toThrow();
+  });
+
+  // --- Title BEM element class ---
+
+  it('should apply BEM element class .pricing-card__title on the heading', () => {
+    const { container } = render(<PricingCard {...defaultProps} />);
+    const title = container.querySelector('.pricing-card__title');
+    expect(title).toBeInTheDocument();
+    expect(title?.tagName).toBe('H3');
   });
 });

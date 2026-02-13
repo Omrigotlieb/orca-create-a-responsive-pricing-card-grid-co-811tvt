@@ -1,4 +1,4 @@
-import { useState, KeyboardEvent } from 'react';
+import { useState, useRef, KeyboardEvent } from 'react';
 import './PricingGrid.css';
 
 /** Props for an individual pricing card. */
@@ -37,6 +37,8 @@ export function PricingCard({
 }: PricingCardProps) {
   const price = billingCycle === 'annual' ? annualPrice : monthlyPrice;
   const suffix = billingCycle === 'annual' ? '/yr' : '/mo';
+  const periodLabel = billingCycle === 'annual' ? 'per year' : 'per month';
+  const titleId = `pricing-title-${title.toLowerCase().replace(/\s+/g, '-')}`;
 
   const rootClassName = [
     'pricing-card',
@@ -46,16 +48,19 @@ export function PricingCard({
     .join(' ');
 
   return (
-    <article className={rootClassName}>
+    <article className={rootClassName} aria-labelledby={titleId}>
       {highlighted && (
-        <span className="pricing-card__badge">Popular</span>
+        <span className="pricing-card__badge" aria-hidden="true">Popular</span>
       )}
-      <h3 className="pricing-card__title">{title}</h3>
-      <div className="pricing-card__price">
-        <span className="pricing-card__price-value">${price}</span>
-        <span className="pricing-card__price-suffix">{suffix}</span>
+      <h3 className="pricing-card__title" id={titleId}>{title}</h3>
+      {highlighted && (
+        <span className="pricing-card__sr-only">Popular plan</span>
+      )}
+      <div className="pricing-card__price" aria-label={`${price} dollars ${periodLabel}`}>
+        <span className="pricing-card__price-value" aria-hidden="true">${price}</span>
+        <span className="pricing-card__price-suffix" aria-hidden="true">{suffix}</span>
       </div>
-      <ul className="pricing-card__features">
+      <ul className="pricing-card__features" role="list">
         {features.map((feature, index) => (
           <li key={index} className="pricing-card__feature">
             {feature}
@@ -111,28 +116,52 @@ const PLANS: PlanConfig[] = [
   },
 ];
 
+const BILLING_OPTIONS: Array<'monthly' | 'annual'> = ['monthly', 'annual'];
+
 /**
  * Renders a responsive pricing grid with a monthly/annual toggle
  * and three plan cards (Free, Pro, Enterprise).
  */
 export function PricingGrid() {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'annual'>('monthly');
+  const monthlyRef = useRef<HTMLSpanElement>(null);
+  const annualRef = useRef<HTMLSpanElement>(null);
+
+  const refs: Record<string, React.RefObject<HTMLSpanElement | null>> = {
+    monthly: monthlyRef,
+    annual: annualRef,
+  };
 
   const handleToggle = (cycle: 'monthly' | 'annual') => {
     setBillingCycle(cycle);
   };
 
   const handleKeyDown = (cycle: 'monthly' | 'annual') => (e: KeyboardEvent) => {
-    if (e.key === 'Enter' || e.key === ' ') {
+    const currentIndex = BILLING_OPTIONS.indexOf(cycle);
+    let newCycle: 'monthly' | 'annual' | null = null;
+
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      newCycle = BILLING_OPTIONS[(currentIndex + 1) % BILLING_OPTIONS.length];
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      newCycle = BILLING_OPTIONS[(currentIndex - 1 + BILLING_OPTIONS.length) % BILLING_OPTIONS.length];
+    } else if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
       handleToggle(cycle);
+      return;
+    }
+
+    if (newCycle) {
+      handleToggle(newCycle);
+      refs[newCycle].current?.focus();
     }
   };
 
   return (
-    <section>
+    <section aria-labelledby="pricing-heading">
       <div className="pricing-grid">
-        <h2>Pricing</h2>
+        <h2 id="pricing-heading">Pricing</h2>
 
         <div
           className="pricing-grid__toggle"
@@ -140,20 +169,22 @@ export function PricingGrid() {
           aria-label="Billing cycle"
         >
           <span
+            ref={monthlyRef}
             className={`pricing-grid__toggle-option${billingCycle === 'monthly' ? ' pricing-grid__toggle-option--active' : ''}`}
             role="radio"
             aria-checked={billingCycle === 'monthly'}
-            tabIndex={0}
+            tabIndex={billingCycle === 'monthly' ? 0 : -1}
             onClick={() => handleToggle('monthly')}
             onKeyDown={handleKeyDown('monthly')}
           >
             Monthly
           </span>
           <span
+            ref={annualRef}
             className={`pricing-grid__toggle-option${billingCycle === 'annual' ? ' pricing-grid__toggle-option--active' : ''}`}
             role="radio"
             aria-checked={billingCycle === 'annual'}
-            tabIndex={0}
+            tabIndex={billingCycle === 'annual' ? 0 : -1}
             onClick={() => handleToggle('annual')}
             onKeyDown={handleKeyDown('annual')}
           >
@@ -161,7 +192,7 @@ export function PricingGrid() {
           </span>
         </div>
 
-        <div className="pricing-grid__cards">
+        <div className="pricing-grid__cards" aria-live="polite" aria-atomic="false">
           {PLANS.map((plan) => (
             <PricingCard
               key={plan.title}

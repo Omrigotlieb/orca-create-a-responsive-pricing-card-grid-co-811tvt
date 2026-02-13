@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "build": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -16,6 +17,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
+    "@vitest/coverage-v8": "^1.6.1",
     "jsdom": "^23.2.0",
     "typescript": "^5.9.3",
     "vitest": "^1.6.1"
